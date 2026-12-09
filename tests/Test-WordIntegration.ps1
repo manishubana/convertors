@@ -23,15 +23,16 @@ try {
         $files += $path
         [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($selection)
         $selection = $null
-        $document.Close(0)
+        $saveChanges = 0
+        $document.Close([ref]$saveChanges)
         [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($document)
         $document = $null
     }
 } finally {
     if ($null -ne $selection) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($selection) }
-    if ($null -ne $document) { $document.Close(0); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($document) }
+    if ($null -ne $document) { $saveChanges = 0; $document.Close([ref]$saveChanges); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($document) }
     if ($null -ne $documents) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($documents) }
-    if ($null -ne $word) { $word.Quit(0); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($word) }
+    if ($null -ne $word) { $saveChanges = 0; $word.Quit([ref]$saveChanges); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($word) }
 }
 $backup = Join-Path $root 'Backup.wbk'
 [IO.File]::Copy($files[0], $backup)

@@ -37,9 +37,14 @@ Run from the repository folder:
 ```powershell
 powershell -NoProfile -STA -File tests\Test-Core.ps1
 powershell -NoProfile -STA -File src\App.ps1 -SmokeTest
+powershell -NoProfile -STA -File tests\Test-WordOpen.ps1
 powershell -NoProfile -STA -File tests\Test-WordIntegration.ps1
 ```
 
 The integration check creates sample documents under `tests/artifacts`, converts actual Word formats, checks PDF signatures, verifies source preservation and overwrite protection, and exercises the background batch worker. It requires Microsoft Word.
 
+`Test-WordOpen.ps1` is a focused real-Word regression for document opening: it creates an RTF sample directly, opens it through the production code, checks read-only access, and closes Word. This covers the null-reference failure caused by passing `Type.Missing` through the PowerShell COM binder. Add `-Export` to also attempt PDF export; export still requires a working Word installation.
+
 Initial development checks: core tests, the real child-process protocol with a fake converter, PowerShell parsing, and UI launch/render passed. Live Word integration is not verified on the development computer because Word reports an expired Microsoft 365 subscription and blocks automation. Run the integration test with an activated Word installation before relying on production document conversion.
+
+The real-Word document-opening regression also passes after replacing missing optional arguments with concrete COM values. Full PDF export remains unverified on this computer.
